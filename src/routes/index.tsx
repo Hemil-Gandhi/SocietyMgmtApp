@@ -30,7 +30,7 @@ function Dashboard() {
   useEffect(() => {
     if (!profile?.society_id) return;
     (async () => {
-      const sid = profile.society_id;
+      const sid = profile.society_id!;
       const start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);
       const startISO = start.toISOString().slice(0, 10);
 
