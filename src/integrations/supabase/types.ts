@@ -14,16 +14,299 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string | null
+          date: string
+          description: string | null
+          id: string
+          paid_by: string | null
+          society_id: string
+          vendor: string | null
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          description?: string | null
+          id?: string
+          paid_by?: string | null
+          society_id: string
+          vendor?: string | null
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          description?: string | null
+          id?: string
+          paid_by?: string | null
+          society_id?: string
+          vendor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      members: {
+        Row: {
+          created_at: string
+          email: string | null
+          flat_no: string
+          flat_type: string
+          id: string
+          move_in_date: string | null
+          name: string
+          phone: string | null
+          society_id: string
+          updated_at: string
+          user_id: string | null
+          wing: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          flat_no: string
+          flat_type?: string
+          id?: string
+          move_in_date?: string | null
+          name: string
+          phone?: string | null
+          society_id: string
+          updated_at?: string
+          user_id?: string | null
+          wing?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          flat_no?: string
+          flat_type?: string
+          id?: string
+          move_in_date?: string | null
+          name?: string
+          phone?: string | null
+          society_id?: string
+          updated_at?: string
+          user_id?: string | null
+          wing?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "members_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          society_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          society_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          society_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      societies: {
+        Row: {
+          address: string | null
+          created_at: string
+          created_by: string | null
+          financial_year_start_month: number
+          id: string
+          logo_url: string | null
+          maintenance_1bhk: number
+          maintenance_2bhk: number
+          maintenance_3bhk: number
+          name: string
+          receipt_counter: number
+          registration_no: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          financial_year_start_month?: number
+          id?: string
+          logo_url?: string | null
+          maintenance_1bhk?: number
+          maintenance_2bhk?: number
+          maintenance_3bhk?: number
+          name: string
+          receipt_counter?: number
+          registration_no?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          financial_year_start_month?: number
+          id?: string
+          logo_url?: string | null
+          maintenance_1bhk?: number
+          maintenance_2bhk?: number
+          maintenance_3bhk?: number
+          name?: string
+          receipt_counter?: number
+          registration_no?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          date: string
+          id: string
+          member_id: string
+          notes: string | null
+          payment_mode: string | null
+          period: string | null
+          receipt_no: string
+          society_id: string
+          status: string
+          type: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          member_id: string
+          notes?: string | null
+          payment_mode?: string | null
+          period?: string | null
+          receipt_no: string
+          society_id: string
+          status?: string
+          type: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          member_id?: string
+          notes?: string | null
+          payment_mode?: string | null
+          period?: string | null
+          receipt_no?: string
+          society_id?: string
+          status?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          society_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          society_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          society_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_society_id: { Args: never; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _society_id: string
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin_of: { Args: { _society_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "member"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +433,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "member"],
+    },
   },
 } as const
