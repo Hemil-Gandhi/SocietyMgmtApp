@@ -28,19 +28,25 @@ function Onboarding() {
     e.preventDefault();
     if (!session?.user) return;
     setBusy(true);
-    const { data: soc, error } = await supabase
+    const societyId = crypto.randomUUID();
+    const { error } = await supabase
       .from("societies")
-      .insert({ name, address, registration_no: reg, created_by: session.user.id })
-      .select()
-      .single();
-    if (error || !soc) { setBusy(false); toast.error(error?.message ?? "Failed"); return; }
+      .insert({ id: societyId, name, address, registration_no: reg, created_by: session.user.id });
+    if (error) { setBusy(false); toast.error(error.message); return; }
 
     const { error: rErr } = await supabase
       .from("user_roles")
-      .insert({ user_id: session.user.id, society_id: soc.id, role: "admin" });
+      .insert({ user_id: session.user.id, society_id: societyId, role: "admin" });
     if (rErr) { setBusy(false); toast.error(rErr.message); return; }
 
-    await supabase.from("profiles").update({ society_id: soc.id }).eq("id", session.user.id);
+    const { error: pErr } = await supabase.from("profiles").upsert({
+      id: session.user.id,
+      full_name: session.user.user_metadata?.full_name ?? session.user.email,
+      email: session.user.email,
+      society_id: societyId,
+    });
+    if (pErr) { setBusy(false); toast.error(pErr.message); return; }
+
     await refresh();
     toast.success("Society created!");
     nav({ to: "/" });
