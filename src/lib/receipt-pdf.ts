@@ -1,5 +1,21 @@
 import { jsPDF } from "jspdf";
-import { amountInWordsINR, formatDate, formatINR } from "./format";
+import { amountInWordsINR, formatDate } from "./format";
+
+// PDF-safe INR formatter: jsPDF's built-in Helvetica font does not include
+// the ₹ glyph and renders it as a stray "¹" superscript. Use "Rs." instead.
+function formatINRPdf(amount: number): string {
+  const n = Number(amount ?? 0);
+  const sign = n < 0 ? "-" : "";
+  const abs = Math.abs(n);
+  const [intPart, decPart] = abs.toFixed(2).split(".");
+  const lastThree = intPart.slice(-3);
+  const otherNumbers = intPart.slice(0, -3);
+  const formatted = otherNumbers.length > 0
+    ? otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + lastThree
+    : lastThree;
+  const dec = decPart === "00" ? "" : "." + decPart;
+  return `${sign}Rs. ${formatted}${dec}`;
+}
 
 export interface ReceiptData {
   societyName: string;
@@ -89,7 +105,7 @@ export function generateReceiptPDF(r: ReceiptData): jsPDF {
   doc.text("AMOUNT", W - 110, 126, { align: "center" });
   doc.setFontSize(18);
   doc.setTextColor(22, 163, 74);
-  doc.text(formatINR(r.amount), W - 110, 150, { align: "center" });
+  doc.text(formatINRPdf(r.amount), W - 110, 150, { align: "center" });
   doc.setTextColor(20);
 
   // Amount in words
