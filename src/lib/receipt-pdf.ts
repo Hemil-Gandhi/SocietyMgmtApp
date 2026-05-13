@@ -105,7 +105,7 @@ export function generateReceiptPDF(r: ReceiptData): jsPDF {
   doc.text("AMOUNT", W - 110, 126, { align: "center" });
   doc.setFontSize(18);
   doc.setTextColor(22, 163, 74);
-  doc.text(formatINR(r.amount), W - 110, 150, { align: "center" });
+  doc.text(formatINRPdf(r.amount), W - 110, 150, { align: "center" });
   doc.setTextColor(20);
 
   // Amount in words
