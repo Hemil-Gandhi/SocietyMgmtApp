@@ -21,7 +21,9 @@ function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => { if (!loading && session) nav({ to: "/" }); }, [session, loading, nav]);
+  useEffect(() => {
+    if (!loading && session) nav({ to: "/" });
+  }, [session, loading, nav]);
 
   const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,19 +31,26 @@ function LoginPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) toast.error(error.message);
-    else { toast.success("Welcome back!"); nav({ to: "/" }); }
+    else {
+      toast.success("Welcome back!");
+      nav({ to: "/" });
+    }
   };
 
   const signUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     const { error } = await supabase.auth.signUp({
-      email, password,
+      email,
+      password,
       options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/` },
     });
     setBusy(false);
     if (error) toast.error(error.message);
-    else { toast.success("Account created!"); nav({ to: "/" }); }
+    else {
+      toast.success("Account created!");
+      nav({ to: "/" });
+    }
   };
 
   return (
@@ -55,7 +64,8 @@ function LoginPage() {
         </div>
         <h1 className="text-4xl font-extrabold leading-tight">Run your society like a pro.</h1>
         <p className="mt-4 text-lg opacity-90 max-w-md">
-          Collect maintenance, track expenses, generate receipts, and share them on WhatsApp — all in one place.
+          Collect maintenance, track expenses, generate receipts, and share them on WhatsApp — all
+          in one place.
         </p>
         <ul className="mt-8 space-y-2 text-sm opacity-90">
           <li>✓ Bulk monthly maintenance dues</li>
@@ -84,38 +94,94 @@ function LoginPage() {
               </TabsList>
               <TabsContent value="signin">
                 <form onSubmit={signIn} className="space-y-3 mt-4">
-                  <div><Label>Email</Label><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+                  <div>
+                    <Label>Email</Label>
+                    <Input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
                   <div>
                     <Label>Password</Label>
                     <div className="relative">
-                      <Input type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} className="pr-10" />
-                      <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((value) => !value)}>
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowPassword((value) => !value)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+                  <Button type="submit" className="w-full" disabled={busy}>
+                    {busy ? "Signing in…" : "Sign in"}
+                  </Button>
                 </form>
               </TabsContent>
               <TabsContent value="signup">
                 <form onSubmit={signUp} className="space-y-3 mt-4">
-                  <div><Label>Full name</Label><Input required value={name} onChange={(e) => setName(e.target.value)} /></div>
-                  <div><Label>Email</Label><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+                  <div>
+                    <Label>Full name</Label>
+                    <Input required value={name} onChange={(e) => setName(e.target.value)} />
+                  </div>
+                  <div>
+                    <Label>Email</Label>
+                    <Input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
                   <div>
                     <Label>Password</Label>
                     <div className="relative">
-                      <Input type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="pr-10" />
-                      <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((value) => !value)}>
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowPassword((value) => !value)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={busy}>{busy ? "Creating…" : "Create account"}</Button>
+                  <Button type="submit" className="w-full" disabled={busy}>
+                    {busy ? "Creating…" : "Create account"}
+                  </Button>
                 </form>
               </TabsContent>
             </Tabs>
             <p className="text-center text-xs text-muted-foreground mt-4">
-              <Link to="/" className="underline">Back to home</Link>
+              <Link to="/" className="underline">
+                Back to home
+              </Link>
             </p>
           </CardContent>
         </Card>
