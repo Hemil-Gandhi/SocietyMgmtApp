@@ -142,7 +142,7 @@ function Members() {
                     <td className="px-4 py-2 text-xs text-muted-foreground">{formatDate(m.move_in_date)}</td>
                     {isAdmin && (
                       <td className="px-4 py-2 text-right">
-                        <Button size="icon" variant="ghost" onClick={() => { setEditing(m); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+                        <Button size="sm" variant="outline" className="mr-1" onClick={() => { setEditing(m); setOpen(true); }}><Pencil className="h-3.5 w-3.5 mr-1" />Edit</Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button size="icon" variant="ghost" className="text-destructive"><Trash2 className="h-4 w-4" /></Button>
