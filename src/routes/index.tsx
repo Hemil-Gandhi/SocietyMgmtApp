@@ -11,7 +11,12 @@ import { ArrowUpRight, IndianRupee, Users, Receipt, AlertCircle, Plus, FileBarCh
 export const Route = createFileRoute("/")({ component: DashboardRoute });
 
 function DashboardRoute() {
-  return <AppLayout><Dashboard /></AppLayout>;
+  return <AppLayout><RoleDashboard /></AppLayout>;
+}
+
+function RoleDashboard() {
+  const { role } = useAuth();
+  return role === "member" ? <MemberDashboard /> : <Dashboard />;
 }
 
 interface Stats {
