@@ -32,7 +32,9 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   }, [loading, session, profile, nav]);
 
   if (loading || !session || !profile?.society_id) {
-    return (
+  const NAV = role === "member" ? MEMBER_NAV : ADMIN_NAV;
+
+  return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-muted-foreground">Loading…</div>
       </div>
