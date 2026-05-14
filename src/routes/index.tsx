@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatINR, formatINRShort, formatDate } from "@/lib/format";
-import { ArrowUpRight, IndianRupee, Users, Receipt, AlertCircle, Plus, FileBarChart2 } from "lucide-react";
+import { ArrowUpRight, IndianRupee, Users, Receipt, AlertCircle, Plus, FileBarChart2, Download, Share2, CheckCircle2, Clock } from "lucide-react";
+import { downloadReceiptPDF, receiptShareText, type ReceiptData } from "@/lib/receipt-pdf";
 
 export const Route = createFileRoute("/")({ component: DashboardRoute });
 
