@@ -32,14 +32,15 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   }, [loading, session, profile, nav]);
 
   if (loading || !session || !profile?.society_id) {
-  const navItems = role === "member" ? MEMBER_NAV : ADMIN_NAV;
-
-  return (
+    return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-muted-foreground">Loading…</div>
       </div>
     );
   }
+
+  const navItems = role === "member" ? MEMBER_NAV : ADMIN_NAV;
+  const isMember = role === "member";
 
   return (
     <div className="flex min-h-screen bg-background">
