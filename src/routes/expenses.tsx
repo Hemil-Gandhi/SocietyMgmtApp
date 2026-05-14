@@ -25,7 +25,25 @@ function Expenses() {
   const [open, setOpen] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState({ category: "Cleaning", amount: "", vendor: "", date: today, description: "", paid_by: profile?.full_name || "" });
+  const [customCats, setCustomCats] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch { return []; }
+  });
+  const [newCat, setNewCat] = useState("");
   const isAdmin = role === "admin";
+
+  const allCats = Array.from(new Set([...DEFAULT_CATEGORIES.filter(c => c !== "Other"), ...customCats, "Other"]));
+
+  const addCategory = () => {
+    const c = newCat.trim();
+    if (!c) return;
+    if (allCats.includes(c)) { toast.error("Already exists"); return; }
+    const next = [...customCats, c];
+    setCustomCats(next);
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+    setForm({ ...form, category: c });
+    setNewCat("");
+    toast.success("Category added");
+  };
 
   const load = async () => {
     if (!profile?.society_id) return;
