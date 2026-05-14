@@ -5,13 +5,19 @@ import { LayoutDashboard, Users, Receipt, Wallet, FileBarChart2, Settings, LogOu
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+const ADMIN_NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/members", label: "Members", icon: Users },
   { to: "/transactions", label: "Transactions", icon: Receipt },
   { to: "/expenses", label: "Expenses", icon: Wallet },
   { to: "/reports", label: "Reports", icon: FileBarChart2 },
   { to: "/settings", label: "Settings", icon: Settings },
+];
+
+const MEMBER_NAV = [
+  { to: "/", label: "My Dues", icon: LayoutDashboard },
+  { to: "/transactions", label: "My Receipts", icon: Receipt },
+  { to: "/settings", label: "Profile", icon: Settings },
 ];
 
 export function AppLayout({ children }: { children?: ReactNode }) {
