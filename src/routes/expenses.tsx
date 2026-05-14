@@ -16,7 +16,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 export const Route = createFileRoute("/expenses")({ component: () => <AppLayout><Expenses /></AppLayout> });
 
-const CATEGORIES = ["Cleaning", "Security", "Lift AMC", "Electricity", "Repair", "Gardening", "Water Tanker", "Other"];
+const DEFAULT_CATEGORIES = ["Cleaning", "Security", "Lift AMC", "Electricity", "Repair", "Gardening", "Water Tanker", "Other"];
+const CUSTOM_KEY = "society_expense_categories";
 
 function Expenses() {
   const { profile, role } = useAuth();
