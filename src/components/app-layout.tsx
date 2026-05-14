@@ -51,7 +51,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-bold leading-tight">SocietyHub</div>
+            <div className="font-bold leading-tight">{isMember ? "Resident Portal" : "SocietyHub"}</div>
             <div className="text-[11px] opacity-75 capitalize">{role || "member"}</div>
           </div>
         </div>
