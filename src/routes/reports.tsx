@@ -47,9 +47,28 @@ function Reports() {
   }, [tx, month]);
 
   const paidByMember = useMemo(() => {
-    const set = new Set(monthly.filter((t) => t.status === "paid").map((t) => t.member_id));
-    return members.map((m) => ({ ...m, paid: set.has(m.id), entries: monthly.filter((t) => t.member_id === m.id) }));
+    return members.map((m) => {
+      const entries = monthly.filter((t) => t.member_id === m.id);
+      const hasPaid = entries.some((t) => t.status === "paid");
+      const hasPending = entries.some((t) => t.status === "pending");
+      const status: "paid" | "pending" | "none" = hasPaid ? "paid" : hasPending ? "pending" : "none";
+      return { ...m, status, paid: hasPaid, entries };
+    });
   }, [monthly, members]);
+
+  const markPaid = async (memberId: string) => {
+    const ids = monthly.filter((t) => t.member_id === memberId && t.status === "pending").map((t) => t.id);
+    if (!ids.length) return;
+    const { error } = await supabase.from("transactions").update({ status: "paid", date: new Date().toISOString().slice(0, 10) }).in("id", ids);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Marked paid");
+      const sid = profile!.society_id!;
+      const yStart = `${year}-01-01`, yEnd = `${year}-12-31`;
+      const { data: t } = await supabase.from("transactions").select("*, members(name, flat_no, wing, flat_type)").eq("society_id", sid).gte("date", yStart).lte("date", yEnd);
+      setTx(t ?? []);
+    }
+  };
 
   const yearlyByMonth = useMemo(() => {
     const map: Record<string, { income: number; expense: number }> = {};
