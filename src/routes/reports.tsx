@@ -146,18 +146,21 @@ function Reports() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm table-stripe">
                   <thead className="text-left text-xs text-muted-foreground">
-                    <tr><th className="px-4 py-2">Flat</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Type</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Paid</th></tr>
+                    <tr><th className="px-4 py-2">Flat</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Type</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Paid</th><th className="px-4 py-2"></th></tr>
                   </thead>
                   <tbody>
                     {paidByMember.map((m) => {
                       const paid = m.entries.filter((e: any) => e.status === "paid").reduce((a: number, e: any) => a + Number(e.amount), 0);
+                      const cls = m.status === "paid" ? "bg-success/15 text-success" : m.status === "pending" ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground";
+                      const label = m.status === "paid" ? "Success" : m.status === "pending" ? "Pending" : "No due";
                       return (
                         <tr key={m.id} className="border-t">
                           <td className="px-4 py-2 font-medium">{m.wing ? m.wing+"-" : ""}{m.flat_no}</td>
                           <td className="px-4 py-2">{m.name}</td>
                           <td className="px-4 py-2 text-xs">{m.flat_type}</td>
-                          <td className="px-4 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${m.paid ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{m.paid ? "Paid" : "Pending"}</span></td>
+                          <td className="px-4 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${cls}`}>{label}</span></td>
                           <td className="px-4 py-2 text-right font-semibold">{formatINR(paid)}</td>
+                          <td className="px-4 py-2 text-right">{m.status === "pending" && <Button size="sm" variant="outline" onClick={() => markPaid(m.id)}>Mark paid</Button>}</td>
                         </tr>
                       );
                     })}
