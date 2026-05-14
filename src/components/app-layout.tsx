@@ -32,7 +32,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   }, [loading, session, profile, nav]);
 
   if (loading || !session || !profile?.society_id) {
-  const NAV = role === "member" ? MEMBER_NAV : ADMIN_NAV;
+  const navItems = role === "member" ? MEMBER_NAV : ADMIN_NAV;
 
   return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -55,7 +55,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
           </div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1">
-          {NAV.map((item) => {
+          {navItems.map((item) => {
             const active = loc.pathname === item.to || (item.to !== "/" && loc.pathname.startsWith(item.to));
             const Icon = item.icon;
             return (
@@ -101,7 +101,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
 
         {/* Mobile bottom tab */}
         <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t flex justify-around z-40">
-          {NAV.slice(0, 5).map((item) => {
+          {navItems.slice(0, 5).map((item) => {
             const active = loc.pathname === item.to || (item.to !== "/" && loc.pathname.startsWith(item.to));
             const Icon = item.icon;
             return (
