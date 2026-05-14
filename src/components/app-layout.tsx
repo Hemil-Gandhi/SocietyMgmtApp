@@ -43,7 +43,8 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   const isMember = role === "member";
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className={cn("flex min-h-screen bg-background", isMember && "theme-member")}>
+
       {/* Desktop sidebar */}
       <aside className="hidden md:flex w-64 flex-col bg-sidebar text-sidebar-foreground">
         <div className="px-6 py-6 flex items-center gap-2 border-b border-sidebar-border">

@@ -94,6 +94,44 @@
   --sidebar-ring: oklch(0.70 0.10 245);
 }
 
+/* Member portal — warm, welcoming, distinct from admin navy */
+.theme-member {
+  --background: oklch(0.985 0.012 85);
+  --foreground: oklch(0.24 0.04 50);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.04 50);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.04 50);
+
+  /* Warm terracotta primary */
+  --primary: oklch(0.55 0.14 40);
+  --primary-foreground: oklch(0.99 0.01 80);
+  --primary-glow: oklch(0.68 0.16 45);
+
+  --secondary: oklch(0.95 0.025 75);
+  --secondary-foreground: oklch(0.40 0.10 45);
+
+  --muted: oklch(0.96 0.018 80);
+  --muted-foreground: oklch(0.50 0.03 60);
+
+  --accent: oklch(0.92 0.04 70);
+  --accent-foreground: oklch(0.40 0.10 45);
+
+  --border: oklch(0.90 0.02 75);
+  --input: oklch(0.90 0.02 75);
+  --ring: oklch(0.65 0.14 45);
+
+  /* Sage/cream sidebar */
+  --sidebar: oklch(0.32 0.04 145);
+  --sidebar-foreground: oklch(0.97 0.02 85);
+  --sidebar-primary: oklch(0.99 0.01 80);
+  --sidebar-primary-foreground: oklch(0.32 0.04 145);
+  --sidebar-accent: oklch(0.40 0.05 145);
+  --sidebar-accent-foreground: oklch(0.97 0.02 85);
+  --sidebar-border: oklch(0.40 0.05 145);
+  --sidebar-ring: oklch(0.70 0.10 145);
+}
+
 .dark {
   --background: oklch(0.18 0.03 260);
   --foreground: oklch(0.97 0.01 250);

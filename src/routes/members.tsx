@@ -30,6 +30,26 @@ function Members() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Member> | null>(null);
 
+  const wingsKey = `society_wings_${profile?.society_id ?? ""}`;
+  const [wings, setWings] = useState<string[]>([]);
+  useEffect(() => {
+    if (!profile?.society_id) return;
+    const stored = JSON.parse(localStorage.getItem(wingsKey) || "null");
+    setWings(stored ?? ["A", "B", "C"]);
+  }, [profile?.society_id]);
+  const saveWings = (next: string[]) => {
+    setWings(next);
+    localStorage.setItem(wingsKey, JSON.stringify(next));
+  };
+  const addWing = () => {
+    const name = window.prompt("New wing name (e.g. D, North, Tower-1)")?.trim();
+    if (!name) return;
+    if (wings.includes(name)) { toast.error("Wing already exists"); return; }
+    const next = [...wings, name];
+    saveWings(next);
+    setEditing((cur) => cur ? { ...cur, wing: name } : cur);
+  };
+
   const load = async () => {
     if (!profile?.society_id) return;
     const { data } = await supabase.from("members").select("*").eq("society_id", profile.society_id).order("wing").order("flat_no");
@@ -85,9 +105,12 @@ function Members() {
                 <form onSubmit={save} className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div><Label>Wing</Label>
-                      <Select value={editing.wing ?? "A"} onValueChange={(v) => setEditing({ ...editing, wing: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>{["A","B","C","D","E"].map(w => <SelectItem key={w} value={w}>{w}</SelectItem>)}</SelectContent>
+                      <Select value={editing.wing ?? wings[0] ?? ""} onValueChange={(v) => v === "__add__" ? addWing() : setEditing({ ...editing, wing: v })}>
+                        <SelectTrigger><SelectValue placeholder="Select wing" /></SelectTrigger>
+                        <SelectContent>
+                          {wings.map(w => <SelectItem key={w} value={w}>{w}</SelectItem>)}
+                          <SelectItem value="__add__" className="text-primary font-medium">+ Add new wing…</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                     <div><Label>Flat No *</Label><Input required value={editing.flat_no ?? ""} onChange={(e) => setEditing({ ...editing, flat_no: e.target.value })} /></div>
