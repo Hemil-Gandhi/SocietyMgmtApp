@@ -89,10 +89,14 @@ function Expenses() {
                   <div><Label>Category</Label>
                     <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                      <SelectContent>{allCats.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div><Label>Amount (₹) *</Label><Input type="number" required min="1" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
+                </div>
+                <div className="flex gap-2 items-end">
+                  <div className="flex-1"><Label className="text-xs text-muted-foreground">Add new category</Label><Input placeholder="e.g. Festival, CCTV…" value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCategory(); } }} /></div>
+                  <Button type="button" variant="outline" size="sm" onClick={addCategory}><Plus className="h-3.5 w-3.5 mr-1" />Add</Button>
                 </div>
                 <div><Label>Vendor</Label><Input value={form.vendor} onChange={(e) => setForm({ ...form, vendor: e.target.value })} /></div>
                 <div className="grid grid-cols-2 gap-3">
