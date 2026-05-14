@@ -5,13 +5,19 @@ import { LayoutDashboard, Users, Receipt, Wallet, FileBarChart2, Settings, LogOu
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+const ADMIN_NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/members", label: "Members", icon: Users },
   { to: "/transactions", label: "Transactions", icon: Receipt },
   { to: "/expenses", label: "Expenses", icon: Wallet },
   { to: "/reports", label: "Reports", icon: FileBarChart2 },
   { to: "/settings", label: "Settings", icon: Settings },
+];
+
+const MEMBER_NAV = [
+  { to: "/", label: "My Dues", icon: LayoutDashboard },
+  { to: "/transactions", label: "My Receipts", icon: Receipt },
+  { to: "/settings", label: "Profile", icon: Settings },
 ];
 
 export function AppLayout({ children }: { children?: ReactNode }) {
@@ -33,6 +39,9 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     );
   }
 
+  const navItems = role === "member" ? MEMBER_NAV : ADMIN_NAV;
+  const isMember = role === "member";
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
@@ -42,12 +51,12 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-bold leading-tight">SocietyHub</div>
+            <div className="font-bold leading-tight">{isMember ? "Resident Portal" : "SocietyHub"}</div>
             <div className="text-[11px] opacity-75 capitalize">{role || "member"}</div>
           </div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1">
-          {NAV.map((item) => {
+          {navItems.map((item) => {
             const active = loc.pathname === item.to || (item.to !== "/" && loc.pathname.startsWith(item.to));
             const Icon = item.icon;
             return (
@@ -93,7 +102,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
 
         {/* Mobile bottom tab */}
         <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t flex justify-around z-40">
-          {NAV.slice(0, 5).map((item) => {
+          {navItems.slice(0, 5).map((item) => {
             const active = loc.pathname === item.to || (item.to !== "/" && loc.pathname.startsWith(item.to));
             const Icon = item.icon;
             return (

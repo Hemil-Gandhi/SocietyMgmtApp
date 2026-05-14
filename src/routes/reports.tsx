@@ -16,6 +16,8 @@ import { Download, FileSpreadsheet } from "lucide-react";
 
 export const Route = createFileRoute("/reports")({ component: () => <AppLayout><Reports /></AppLayout> });
 
+import { toast } from "sonner";
+
 function Reports() {
   const { profile } = useAuth();
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -45,9 +47,28 @@ function Reports() {
   }, [tx, month]);
 
   const paidByMember = useMemo(() => {
-    const set = new Set(monthly.filter((t) => t.status === "paid").map((t) => t.member_id));
-    return members.map((m) => ({ ...m, paid: set.has(m.id), entries: monthly.filter((t) => t.member_id === m.id) }));
+    return members.map((m) => {
+      const entries = monthly.filter((t) => t.member_id === m.id);
+      const hasPaid = entries.some((t) => t.status === "paid");
+      const hasPending = entries.some((t) => t.status === "pending");
+      const status: "paid" | "pending" | "none" = hasPaid ? "paid" : hasPending ? "pending" : "none";
+      return { ...m, status, paid: hasPaid, entries };
+    });
   }, [monthly, members]);
+
+  const markPaid = async (memberId: string) => {
+    const ids = monthly.filter((t) => t.member_id === memberId && t.status === "pending").map((t) => t.id);
+    if (!ids.length) return;
+    const { error } = await supabase.from("transactions").update({ status: "paid", date: new Date().toISOString().slice(0, 10) }).in("id", ids);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Marked paid");
+      const sid = profile!.society_id!;
+      const yStart = `${year}-01-01`, yEnd = `${year}-12-31`;
+      const { data: t } = await supabase.from("transactions").select("*, members(name, flat_no, wing, flat_type)").eq("society_id", sid).gte("date", yStart).lte("date", yEnd);
+      setTx(t ?? []);
+    }
+  };
 
   const yearlyByMonth = useMemo(() => {
     const map: Record<string, { income: number; expense: number }> = {};
@@ -125,18 +146,21 @@ function Reports() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm table-stripe">
                   <thead className="text-left text-xs text-muted-foreground">
-                    <tr><th className="px-4 py-2">Flat</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Type</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Paid</th></tr>
+                    <tr><th className="px-4 py-2">Flat</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Type</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Paid</th><th className="px-4 py-2"></th></tr>
                   </thead>
                   <tbody>
                     {paidByMember.map((m) => {
                       const paid = m.entries.filter((e: any) => e.status === "paid").reduce((a: number, e: any) => a + Number(e.amount), 0);
+                      const cls = m.status === "paid" ? "bg-success/15 text-success" : m.status === "pending" ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground";
+                      const label = m.status === "paid" ? "Success" : m.status === "pending" ? "Pending" : "No due";
                       return (
                         <tr key={m.id} className="border-t">
                           <td className="px-4 py-2 font-medium">{m.wing ? m.wing+"-" : ""}{m.flat_no}</td>
                           <td className="px-4 py-2">{m.name}</td>
                           <td className="px-4 py-2 text-xs">{m.flat_type}</td>
-                          <td className="px-4 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${m.paid ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>{m.paid ? "Paid" : "Pending"}</span></td>
+                          <td className="px-4 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${cls}`}>{label}</span></td>
                           <td className="px-4 py-2 text-right font-semibold">{formatINR(paid)}</td>
+                          <td className="px-4 py-2 text-right">{m.status === "pending" && <Button size="sm" variant="outline" onClick={() => markPaid(m.id)}>Mark paid</Button>}</td>
                         </tr>
                       );
                     })}

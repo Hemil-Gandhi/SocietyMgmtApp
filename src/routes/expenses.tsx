@@ -16,7 +16,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 export const Route = createFileRoute("/expenses")({ component: () => <AppLayout><Expenses /></AppLayout> });
 
-const CATEGORIES = ["Cleaning", "Security", "Lift AMC", "Electricity", "Repair", "Gardening", "Water Tanker", "Other"];
+const DEFAULT_CATEGORIES = ["Cleaning", "Security", "Lift AMC", "Electricity", "Repair", "Gardening", "Water Tanker", "Other"];
+const CUSTOM_KEY = "society_expense_categories";
 
 function Expenses() {
   const { profile, role } = useAuth();
@@ -24,7 +25,25 @@ function Expenses() {
   const [open, setOpen] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState({ category: "Cleaning", amount: "", vendor: "", date: today, description: "", paid_by: profile?.full_name || "" });
+  const [customCats, setCustomCats] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch { return []; }
+  });
+  const [newCat, setNewCat] = useState("");
   const isAdmin = role === "admin";
+
+  const allCats = Array.from(new Set([...DEFAULT_CATEGORIES.filter(c => c !== "Other"), ...customCats, "Other"]));
+
+  const addCategory = () => {
+    const c = newCat.trim();
+    if (!c) return;
+    if (allCats.includes(c)) { toast.error("Already exists"); return; }
+    const next = [...customCats, c];
+    setCustomCats(next);
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+    setForm({ ...form, category: c });
+    setNewCat("");
+    toast.success("Category added");
+  };
 
   const load = async () => {
     if (!profile?.society_id) return;
@@ -70,10 +89,14 @@ function Expenses() {
                   <div><Label>Category</Label>
                     <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                      <SelectContent>{allCats.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div><Label>Amount (₹) *</Label><Input type="number" required min="1" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
+                </div>
+                <div className="flex gap-2 items-end">
+                  <div className="flex-1"><Label className="text-xs text-muted-foreground">Add new category</Label><Input placeholder="e.g. Festival, CCTV…" value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCategory(); } }} /></div>
+                  <Button type="button" variant="outline" size="sm" onClick={addCategory}><Plus className="h-3.5 w-3.5 mr-1" />Add</Button>
                 </div>
                 <div><Label>Vendor</Label><Input value={form.vendor} onChange={(e) => setForm({ ...form, vendor: e.target.value })} /></div>
                 <div className="grid grid-cols-2 gap-3">
