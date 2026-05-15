@@ -182,7 +182,36 @@
   .bg-gradient-brand {
     background: linear-gradient(135deg, var(--primary), var(--primary-glow));
   }
+  .bg-gradient-subtle {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 5%, transparent), transparent 60%);
+  }
+  .bg-mesh-admin {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(at 12% 0%, color-mix(in oklab, var(--primary) 14%, transparent) 0px, transparent 45%),
+      radial-gradient(at 95% 8%, color-mix(in oklab, var(--primary-glow) 12%, transparent) 0px, transparent 45%);
+  }
+  .bg-mesh-member {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(at 8% 0%, color-mix(in oklab, var(--primary) 18%, transparent) 0px, transparent 50%),
+      radial-gradient(at 100% 12%, color-mix(in oklab, var(--primary-glow) 16%, transparent) 0px, transparent 50%);
+  }
+  .glass-card {
+    background: color-mix(in oklab, var(--card) 75%, transparent);
+    backdrop-filter: saturate(140%) blur(14px);
+    border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  }
+  .shadow-elevated {
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--primary) 8%, transparent),
+      0 10px 30px -12px color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  .ring-soft {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--border) 80%, transparent);
+  }
   .table-stripe tbody tr:nth-child(odd) {
     background-color: color-mix(in oklab, var(--muted) 60%, transparent);
   }
+  .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
 }
