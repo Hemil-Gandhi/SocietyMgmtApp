@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
 
@@ -32,6 +32,7 @@ function Members() {
 
   const wingsKey = `society_wings_${profile?.society_id ?? ""}`;
   const [wings, setWings] = useState<string[]>([]);
+  const [wingsOpen, setWingsOpen] = useState(false);
   useEffect(() => {
     if (!profile?.society_id) return;
     const stored = JSON.parse(localStorage.getItem(wingsKey) || "null");
@@ -48,6 +49,28 @@ function Members() {
     const next = [...wings, name];
     saveWings(next);
     setEditing((cur) => cur ? { ...cur, wing: name } : cur);
+  };
+  const renameWing = async (oldName: string) => {
+    const name = window.prompt(`Rename wing "${oldName}" to:`, oldName)?.trim();
+    if (!name || name === oldName) return;
+    if (wings.includes(name)) { toast.error("A wing with that name exists"); return; }
+    const next = wings.map(w => w === oldName ? name : w);
+    saveWings(next);
+    if (profile?.society_id) {
+      const { error } = await supabase.from("members").update({ wing: name }).eq("society_id", profile.society_id).eq("wing", oldName);
+      if (error) toast.error(error.message); else { toast.success("Wing renamed"); load(); }
+    }
+  };
+  const deleteWing = async (name: string) => {
+    const inUse = list.some(m => m.wing === name);
+    if (inUse && !window.confirm(`Wing "${name}" is used by some flats. Deleting it will clear the wing on those flats. Continue?`)) return;
+    saveWings(wings.filter(w => w !== name));
+    if (inUse && profile?.society_id) {
+      const { error } = await supabase.from("members").update({ wing: null }).eq("society_id", profile.society_id).eq("wing", name);
+      if (error) toast.error(error.message); else { toast.success("Wing deleted"); load(); }
+    } else {
+      toast.success("Wing deleted");
+    }
   };
 
   const load = async () => {
@@ -91,13 +114,37 @@ function Members() {
     <div className="p-4 md:p-8 space-y-4">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Members</h1>
-          <p className="text-sm text-muted-foreground">{list.length} flats registered</p>
+          <h1 className="text-2xl md:text-3xl font-display font-bold tracking-tight">Members</h1>
+          <p className="text-sm text-muted-foreground">{list.length} flats registered · {wings.length} wings</p>
         </div>
         {isAdmin && (
+          <div className="flex gap-2">
+            <Dialog open={wingsOpen} onOpenChange={setWingsOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline"><Settings2 className="h-4 w-4 mr-1" />Manage Wings</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Manage wings</DialogTitle></DialogHeader>
+                <div className="space-y-2">
+                  {wings.length === 0 && <p className="text-sm text-muted-foreground">No wings yet.</p>}
+                  {wings.map(w => (
+                    <div key={w} className="flex items-center justify-between rounded-lg border px-3 py-2">
+                      <div className="font-medium">{w}<span className="ml-2 text-xs text-muted-foreground">{list.filter(m => m.wing === w).length} flats</span></div>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => renameWing(w)}><Pencil className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteWing(w)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={addWing}><Plus className="h-4 w-4 mr-1" />Add wing</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
             <DialogTrigger asChild>
-              <Button onClick={() => setEditing(empty)}><Plus className="h-4 w-4 mr-1" />Add Member</Button>
+              <Button onClick={() => setEditing(empty)} className="bg-gradient-brand"><Plus className="h-4 w-4 mr-1" />Add Member</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>{editing?.id ? "Edit member" : "Add member"}</DialogTitle></DialogHeader>
@@ -134,6 +181,7 @@ function Members() {
               )}
             </DialogContent>
           </Dialog>
+          </div>
         )}
       </div>
 
