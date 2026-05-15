@@ -32,6 +32,7 @@ function Members() {
 
   const wingsKey = `society_wings_${profile?.society_id ?? ""}`;
   const [wings, setWings] = useState<string[]>([]);
+  const [wingsOpen, setWingsOpen] = useState(false);
   useEffect(() => {
     if (!profile?.society_id) return;
     const stored = JSON.parse(localStorage.getItem(wingsKey) || "null");
@@ -48,6 +49,28 @@ function Members() {
     const next = [...wings, name];
     saveWings(next);
     setEditing((cur) => cur ? { ...cur, wing: name } : cur);
+  };
+  const renameWing = async (oldName: string) => {
+    const name = window.prompt(`Rename wing "${oldName}" to:`, oldName)?.trim();
+    if (!name || name === oldName) return;
+    if (wings.includes(name)) { toast.error("A wing with that name exists"); return; }
+    const next = wings.map(w => w === oldName ? name : w);
+    saveWings(next);
+    if (profile?.society_id) {
+      const { error } = await supabase.from("members").update({ wing: name }).eq("society_id", profile.society_id).eq("wing", oldName);
+      if (error) toast.error(error.message); else { toast.success("Wing renamed"); load(); }
+    }
+  };
+  const deleteWing = async (name: string) => {
+    const inUse = list.some(m => m.wing === name);
+    if (inUse && !window.confirm(`Wing "${name}" is used by some flats. Deleting it will clear the wing on those flats. Continue?`)) return;
+    saveWings(wings.filter(w => w !== name));
+    if (inUse && profile?.society_id) {
+      const { error } = await supabase.from("members").update({ wing: null }).eq("society_id", profile.society_id).eq("wing", name);
+      if (error) toast.error(error.message); else { toast.success("Wing deleted"); load(); }
+    } else {
+      toast.success("Wing deleted");
+    }
   };
 
   const load = async () => {
