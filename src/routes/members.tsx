@@ -114,13 +114,37 @@ function Members() {
     <div className="p-4 md:p-8 space-y-4">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Members</h1>
-          <p className="text-sm text-muted-foreground">{list.length} flats registered</p>
+          <h1 className="text-2xl md:text-3xl font-display font-bold tracking-tight">Members</h1>
+          <p className="text-sm text-muted-foreground">{list.length} flats registered · {wings.length} wings</p>
         </div>
         {isAdmin && (
+          <div className="flex gap-2">
+            <Dialog open={wingsOpen} onOpenChange={setWingsOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline"><Settings2 className="h-4 w-4 mr-1" />Manage Wings</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Manage wings</DialogTitle></DialogHeader>
+                <div className="space-y-2">
+                  {wings.length === 0 && <p className="text-sm text-muted-foreground">No wings yet.</p>}
+                  {wings.map(w => (
+                    <div key={w} className="flex items-center justify-between rounded-lg border px-3 py-2">
+                      <div className="font-medium">{w}<span className="ml-2 text-xs text-muted-foreground">{list.filter(m => m.wing === w).length} flats</span></div>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => renameWing(w)}><Pencil className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteWing(w)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={addWing}><Plus className="h-4 w-4 mr-1" />Add wing</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
             <DialogTrigger asChild>
-              <Button onClick={() => setEditing(empty)}><Plus className="h-4 w-4 mr-1" />Add Member</Button>
+              <Button onClick={() => setEditing(empty)} className="bg-gradient-brand"><Plus className="h-4 w-4 mr-1" />Add Member</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>{editing?.id ? "Edit member" : "Add member"}</DialogTitle></DialogHeader>
