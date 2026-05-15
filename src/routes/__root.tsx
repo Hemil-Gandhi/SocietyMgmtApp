@@ -45,10 +45,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SocietyHub — Society Management & Accounting" },
+      { title: "BVM Flats" },
       { name: "description", content: "Manage your residential society's members, dues, expenses and receipts." },
-      { property: "og:title", content: "SocietyHub — Society Management & Accounting" },
-      { name: "twitter:title", content: "SocietyHub — Society Management & Accounting" },
+      { property: "og:title", content: "BVM Flats" },
+      { name: "twitter:title", content: "BVM Flats" },
       { property: "og:description", content: "Manage your residential society's members, dues, expenses and receipts." },
       { name: "twitter:description", content: "Manage your residential society's members, dues, expenses and receipts." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0aaa2a21-7b2d-4b82-8085-15823d5ec2ea/id-preview-70fe7acd--6f66c75c-9d54-4a34-907c-eac4766778c6.lovable.app-1778593344237.png" },
